@@ -58,6 +58,16 @@ function main(): void {
   if (!written.equals(expected)) {
     abort("the written entry.txt does not match the tagline byte for byte");
   }
+  // A byte-equal file could still hide a decoding surprise, so read it
+  // back as text too: it must decode to exactly the tagline, with no
+  // trailing newline smuggled in by the write.
+  const decoded = readFileSync(targetPath, "utf8");
+  if (decoded !== tagline) {
+    abort("the written entry.txt does not decode to exactly the tagline");
+  }
+  if (decoded.endsWith("\n") || decoded.endsWith("\r")) {
+    abort("the written entry.txt ends with a newline");
+  }
 
   console.log(`wrote ${targetPath}: ${chars} chars, ${bytes} bytes, ${words} words`);
   console.log(tagline);
